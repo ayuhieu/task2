@@ -34,3 +34,6 @@ document.querySelectorAll(".clock").forEach(clock=>{
     }
 
 });
+document.getElementById("modeSelect").addEventListener("change", e=>{
+    setMode(e.target.value);
+});
