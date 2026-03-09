@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>World Clock</title>
+    <link rel="stylesheet" href="task2.css">
+    <style>
+
+        *{
+            box-sizing:border-box;
+            font-family:Segoe UI, sans-serif;
+        }
+
+        body{
+            margin:0;
+            height:100vh;
+            background:linear-gradient(135deg,#667eea,#764ba2);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            color:white;
+        }
+
+        .container{
+            width:900px;
+        }
+
+        .header{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:30px;
+        }
+
+        .title{
+            font-size:28px;
+            font-weight:600;
+        }
+
+        select{
+            padding:8px 14px;
+            border:none;
+            border-radius:8px;
+        }
+
+        .grid{
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            gap:20px;
+        }
+
+        .card{
+            background:rgba(255,255,255,0.15);
+            backdrop-filter:blur(10px);
+            border-radius:16px;
+            padding:20px;
+            text-align:center;
+            box-shadow:0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .city{
+            font-size:14px;
+            opacity:.9;
+        }
+
+        .time{
+            font-size:30px;
+            font-weight:700;
+        }
+
+        .date{
+            font-size:12px;
+            opacity:.8;
+        }
+
+        .clock{
+            width:110px;
+            height:110px;
+            border:3px solid white;
+            border-radius:50%;
+            margin:15px auto;
+            position:relative;
+        }
+
+        .hand{
+            position:absolute;
+            bottom:50%;
+            left:50%;
+            transform-origin:bottom;
+            transform:translateX(-50%);
+        }
+
+        .hour{
+            height:28px;
+            width:5px;
+            background:white;
+        }
+
+        .minute{
+            height:38px;
+            width:3px;
+            background:white;
+        }
+
+        .second{
+            height:42px;
+            width:2px;
+            background:#ff4d4d;
+        }
+
+        .center{
+            width:8px;
+            height:8px;
+            background:white;
+            border-radius:50%;
+            position:absolute;
+            top:50%;
+            left:50%;
+            transform:translate(-50%,-50%);
+        }
+
+        .
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="title">🌍 World Clock</div>
+
+        <select id="mode">
+            <option value="both">Both</option>
+            <option value="digital">Digital</option>
+            <option value="analog">Analog</option>
+        </select>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+</div>
+
+<script>
+
+    const cities=[
+        {name:"Hanoi",tz:"Asia/Bangkok"},
+        {name:"Yangon",tz:"Asia/Yangon"},
+        {name:"Seoul",tz:"Asia/Seoul"},
+        {name:"Tokyo",tz:"Asia/Tokyo"},
+        {name:"Singapore",tz:"Asia/Singapore"},
+        {name:"Kuala Lumpur",tz:"Asia/Kuala_Lumpur"}
+    ];
+
+    const grid=document.getElementById("grid");
+
+    cities.forEach((c,i)=>{
+
+        grid.innerHTML+=`
+<div class="card">
+
+<div class="city">${c.name}</div>
+
+<div class="digital">
+<div class="time" id="time${i}"></div>
+<div class="date" id="date${i}"></div>
+</div>
+
+<div class="clock analog" id="clock${i}">
+<div class="hand hour" id="h${i}"></div>
+<div class="hand minute" id="m${i}"></div>
+<div class="hand second" id="s${i}"></div>
+<div class="center"></div>
+</div>
+
+</div>
+`;
+
+    });
+
+    document.querySelectorAll(".clock").forEach(clock=>{
+
+        for(let i=1;i<=12;i++){
+
+            const tick=document.createElement("div");
+            tick.className="tick";
+
+            if(i%3===0){
+                tick.classList.add("big");
+            }
+
+            tick.style.transform=`rotate(${i*30}deg)`;
+
+            clock.appendChild(tick);
+
+        }
+
+    });
+
+    function update(){
+
+        cities.forEach((c,i)=>{
+
+            const now=new Date(new Date().toLocaleString("en-US",{timeZone:c.tz}));
+
+            const h=now.getHours();
+            const m=now.getMinutes();
+            const s=now.getSeconds();
+
+            const time=document.getElementById(`time${i}`);
+            const date=document.getElementById(`date${i}`);
+
+            time.innerText=now.toLocaleTimeString();
+            date.innerText=now.toDateString();
+
+            document.getElementById(`h${i}`).style.transform=
+                `translateX(-50%) rotate(${(h%12)*30+m*0.5}deg)`;
+
+            document.getElementById(`m${i}`).style.transform=
+                `translateX(-50%) rotate(${m*6}deg)`;
+
+            document.getElementById(`s${i}`).style.transform=
+                `translateX(-50%) rotate(${s*6}deg)`;
+
+        });
+
+    }
+
+    setInterval(update,1000);
+    update();
+
+    document.getElementById("mode").addEventListener("change",e=>{
+
+        const mode=e.target.value;
+
+        document.querySelectorAll(".digital")
+            .forEach(d=>d.classList.toggle("hidden",mode==="analog"));
+
+        document.querySelectorAll(".analog")
+            .forEach(a=>a.classList.toggle("hidden",mode==="digital"));
+
+    });
+</script>
+
+</body>
+</html>
